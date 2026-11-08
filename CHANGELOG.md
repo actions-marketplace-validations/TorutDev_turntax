@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.10.0 (2026-11-08)
+
+- GitHub Copilot is modelled on what Copilot CLI 1.0.107 loads, checked with `scripts/observe.mjs` (62 of 62 checks), instead of the legacy VS Code Local harness. VS Code's Copilot harness shares that runtime. Counts change:
+  - `GEMINI.md` is read with `AGENTS.md` and `CLAUDE.md`, and nested copies of all three load when Copilot works in their folder.
+  - `@imports` in `AGENTS.md` and `CLAUDE.md` are followed.
+  - `.claude/rules` without `paths`, instructions files with no front matter (observed) and with `applyTo: **` or `**/*` load every turn.
+  - `.claude/CLAUDE.md` and `CLAUDE.local.md` are not read.
+  - With `--include-user`, `~/.claude/CLAUDE.md`, `~/.claude/rules` and `~/.claude/skills` no longer count for Copilot; `~/.copilot` and `~/.agents/skills` still do.
+  - An instructions file with a `description` and no `applyTo` keeps its description always and its body on demand; that case was not observed.
+- A root `CLAUDE.md` over 4 MiB counts as not loaded for Claude Code, which skips it, and the finding says so.
+- `scripts/observe.mjs` checks Copilot CLI too, and `--keep` keeps the fixtures for a closer look.
+
+## 0.9.0 (2026-11-06)
+
+- Claude Code's rules were also checked against Claude Code 2.1.296 itself. In three setups, the model reported all 41 checks as turntax counts them. `scripts/observe.mjs` runs the check, and [docs/how-it-counts.md](docs/how-it-counts.md) has the results.
+- Loading rules re-checked against every agent's docs on 2026-11-06. Counts change for Augment (`AGENTS.md` wins over `CLAUDE.md` in a folder, `.augment/rules` accepts `.mdc`, `.augment/SYSTEM.md` and `APPEND_SYSTEM.md` are always loaded), Devin (custom subagents in `.devin/agents` and `.agents/agents`). Claude Code findings now cover its size limits: 4 MiB for a `CLAUDE.md` read at launch, and 40,000 characters for a `CLAUDE.md` or rule in a subfolder.
+- Windsurf Cascade's docs now redirect to Devin Local, so its rules stay at the last documented behaviour (2026-10-17).
+- Duplicate advice and `--fix` leave table rows alone, including tables without leading pipes, so a fix can no longer leave a row without its header.
+- The State page says when two editions were counted with different turntax versions.
+
 ## 0.8.0 (2026-11-03)
 
 - `--fix` links a `CLAUDE.md` that repeats most of the `AGENTS.md` next to it: at least 80% of its lines, at least 3 of them full sentences, and every file it imports. It keeps only the `CLAUDE.md` lines of its own and imports the rest with `@AGENTS.md`, if every agent still reads every line. Agents that read both files stop paying for the copy, and the summary says how much any agent now reads on top. This shows in `--fix`, `--write`, the pull request comment, the web page, the MCP `fix_preview` tool and the VS Code extension.
